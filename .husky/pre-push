@@ -13,4 +13,8 @@ fi
 # shellcheck disable=SC2046
 unset $(git rev-parse --local-env-vars)
 # 修复原因：强制 mise 会阻止已用其他方式准备好 Node/pnpm 的开发者推送；沿用当前环境。
+# 本机 Bun 与 Node 长期共存，PATH 里 Bun 的 node 伪装会让钩子里的 node --test / tsx
+# 跑成 Bun 而失败；无条件前置 mise shims 钉住 Node（目录不存在时为 no-op）。
+PATH="$HOME/.local/share/mise/shims:$PATH"
+export PATH
 ZCODE_PRE_PUSH_STDIN="$pre_push_stdin" pnpm run verify:pre-push
