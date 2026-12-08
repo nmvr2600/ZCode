@@ -39,3 +39,11 @@ run = "mise exec -- node scripts/mise-run.mjs pnpm typecheck"
 [tasks.lint]
 description = "Run the root linter."
 run = "mise exec -- node scripts/mise-run.mjs pnpm lint"
+
+# 本机 shell 里 ~/.bun/bin 常抢在 mise shims 之前，直接跑 pnpm 打包会让嵌套脚本
+# 用 Bun 伪装的 node 启动（tsx 报误导性的 Invalid Built-in Provider config）。
+# 走 mise-run 把钉住的 Node 置于整条子进程链路 PATH 首位；分支包默认 Preview 身份。
+[tasks.bundle-desktop]
+description = "Build desktop installers with the pinned Node runtime (Preview identity)."
+env = { ZCODE_PREVIEW_IDENTITY = "1" }
+run = "mise exec -- node scripts/mise-run.mjs node packages/desktop/scripts/bundle.mjs --os mac --arch arm64"
