@@ -18,11 +18,11 @@
 
 UI 只读既有事实，不新增状态、不新增 RPC、不改协议：
 
-| 指标       | 来源                                                                                                | 缺失处理                          |
-| ---------- | --------------------------------------------------------------------------------------------------- | --------------------------------- |
-| 轮次       | `readSessionDebug().rounds` 最近一条的 `requestIndex`（与开发者工具“轮次”列同源）                  | 尚无请求事实 → 省略整段           |
-| tok/s      | `readSessionDebug().rounds` 中最近一次主链路请求的 `tokensPerSecond`（与开发者工具同源同口径）      | 尚无速率事实 → 省略整段           |
-| 会话 token | `snapshot.usage.contextWindow.usedTokens`，缺失时回退 `usage.cumulative.inputTokens + outputTokens` | 都为 0 → 省略整段                 |
+| 指标       | 来源                                                                                                | 缺失处理                                  |
+| ---------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| 轮次       | `readSessionDebug().rounds` 最近一条的 `requestIndex`（与开发者工具“轮次”列同源）                   | 尚无请求事实 → 省略整段                   |
+| tok/s      | `readSessionDebug().rounds` 中最近一次主链路请求的 `tokensPerSecond`（与开发者工具同源同口径）      | 尚无速率事实 → 省略整段                   |
+| 会话 token | `snapshot.usage.contextWindow.usedTokens`，缺失时回退 `usage.cumulative.inputTokens + outputTokens` | 都为 0 → 省略整段                         |
 | 缓存命中率 | `readSessionDebug().cache.hitRate`（与开发者工具“平均命中”同源同窗口）                              | 窗口内无请求或存在未知缓存用量 → 省略整段 |
 
 `snapshot` 与 `session-debug` 的唯一所有者仍是 CLI；renderer 不复制、不缓存、不二次聚合跨会话数据。
@@ -42,6 +42,9 @@ UI 只读既有事实，不新增状态、不新增 RPC、不改协议：
 ## 展示契约
 
 - 位置：输入卡正下方、**滚动容器之外**（`ConversationTimeline` 的 `belowDockContent`），桌面与手机 Web 共用。
+  - 4.2 起 dock 底部留白由 timeline 根节点 `pb-4` 改为 sticky dock 盒内 `pb-4`（配合渐变遮罩挡滚动消息），
+    本行因此用 `-mt-4 relative z-30` 叠回 dock 的留白区、`pb-4` 保留行底呼吸空间；否则会离输入卡 22px
+    且贴死窗格底边（2026-12-08 合并 4.2 后实测）。
 - 形态：单行、居中、`text-ui-xs` + `text-foreground-subtle` + `tabular-nums`，分段以 `·` 连接，例如 `第 12 次请求 · 148 tok/s · 输出 177 · 343K tok · 缓存命中 91.4%`。
 - 缓存命中率保留 1 位小数：`hitRate` 是 `totalCacheReadTokens / totalInputTokens` 的浮点比例，取整会把 98.6% 显示成 99%，也与上下文胶囊、开发者工具（同为 1 位小数）口径不一致。
 - `data-testid="composer-throughput-stats"` 作为验收锚点。

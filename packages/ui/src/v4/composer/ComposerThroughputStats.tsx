@@ -238,10 +238,14 @@ export function ComposerThroughputStats({
   return (
     // 由 timeline 的 belowDockContent 渲染在滚动容器之外（输入卡正下方）：滚动消息被
     // scroll 区裁掉，不会透到这一行，因此这里既不加底色/胶囊，也不会撑高 composer dock。
+    // 4.2 把 dock 底部留白从 timeline 根节点移入 sticky dock 盒内（sticky bottom-0 pb-4 +
+    // 渐变遮罩），本行若按普通流式排在 dock 之后会离输入卡 22px 且贴死窗格底边。负 margin
+    // 叠回 dock 的 16px 留白区：z-30 盖过 dock（z-20）在该区域的不透明渐变遮罩，pt-1.5 保持
+    // 输入卡正下方 6px 间距，pb-4 恢复行底 16px 呼吸空间（与 4.2 合并前像素一致）。
     <div
       data-testid="composer-throughput-stats"
       title={intl.formatMessage({ id: "chat.composer.throughput.description" })}
-      className="flex min-w-0 items-center justify-center px-2 pt-1.5 text-ui-xs text-foreground-subtle tabular-nums"
+      className="relative z-30 -mt-4 flex min-w-0 items-center justify-center px-2 pb-4 pt-1.5 text-ui-xs text-foreground-subtle tabular-nums"
     >
       <span className="truncate">{segments.join(" · ")}</span>
     </div>
